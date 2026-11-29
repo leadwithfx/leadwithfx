@@ -6,7 +6,7 @@ Static website for leadwithfx.com. No build step: open `index.html` in a browser
 - `index.html` home page. `quiz.html` Clarity Check. `insights.html` article list (new posts start from `insights/TEMPLATE.html`). `privacy.html` privacy policy.
 - `styles.css` all styling. Brand colours are CSS variables at the top.
 - `nav.js` mobile menu.
-- `worker/` Cloudflare Worker that sends the Clarity Report. See `worker/README.md`.
+- The Clarity Report Worker lives in the private repo `leadwithfx/clarity-report` (Cloudflare Workers Builds deploys it from there).
 - `CNAME`, `.nojekyll`, `robots.txt`, `sitemap.xml` hosting and search files.
 
 ## Before going live with new features
@@ -26,7 +26,7 @@ Remove any registrar parking page or forwarding. DNS can take minutes to a few h
 ## Copying and AI protection
 - `robots.txt` blocks known AI training and scraping bots; `noai, noimageai` robots tags and a `tdm-reservation` notice (`.well-known/tdmrep.json`) are on every page. These are requests: well-behaved bots obey them, bad ones don't.
 - `terms.html` states that the content can't be copied or used for AI training. Have an adviser read it, alongside the privacy page.
-- Quiz and Worker protection (spend limit, Turnstile, rate limit): see `worker/README.md`.
+- Quiz and Worker protection (spend limit, Turnstile, rate limit): see the README in the `clarity-report` repo.
 
 ## Writing an Insights post
 
@@ -58,9 +58,9 @@ Putting Cloudflare in front adds what a meta tag cannot do. In the Cloudflare da
 The signup box on the Insights page is built and tested but hidden until these steps are done.
 
 1. In Brevo, go to Contacts, then Lists, then Create a list. Name it "Insights" and note its ID number.
-2. In `worker/wrangler.jsonc`, add `"INSIGHTS_LIST_ID": "<the number>"` under `vars` (next to `BREVO_LIST_ID`).
+2. In `wrangler.jsonc` in the `clarity-report` repo, add `"INSIGHTS_LIST_ID": "<the number>"` under `vars` (next to `BREVO_LIST_ID`).
 3. In `subscribe.js`, change `SUBSCRIBE_LIVE=false` to `SUBSCRIBE_LIVE=true`.
-4. Push. CI runs, the Worker redeploys itself, and the page updates.
+4. Push both repos. CI runs, the Worker redeploys itself from `clarity-report`, and the page updates.
 5. Test: subscribe with your own address, tick the box, and check the contact appears in the Insights list with the source "Insights signup" and today's consent date.
 
 Until step 2 is done the Worker answers the form with an "off" error, so nobody can sign up to a list that does not exist. Every email you send to this list must carry an unsubscribe link (Brevo adds it to campaigns automatically).
